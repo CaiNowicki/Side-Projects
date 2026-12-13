@@ -58,6 +58,40 @@ earlier, heavily-commented version on this same branch did, before this
 rewrite). The OOAD version exists to demonstrate how to decompose that script
 into pieces that are each easy to understand, test, and change in isolation.
 
+## Before and after, at a glance
+
+`master`'s `build.py` is one file: a flat sequence of module-level statements
+that does every job below, in order, with no class boundaries between them. The
+teaching branch splits the same eight jobs into eight collaborators, each
+reachable only through the Controller (`pipeline.py`) that the composition root
+(`build.py`) builds:
+
+```mermaid
+flowchart TB
+    subgraph BEFORE["BEFORE — master/build.py (one script, no class boundaries)"]
+        M["build.py<br/>━━━━━━━━━━━━━━━━━━━━<br/>1. dedupe words (keep first)<br/>2. cap each topic to a target size<br/>3. alphabetize, accent-insensitively<br/>4. build header + word rows<br/>5. fold rows into 3 columns<br/>6. define fonts / fills / borders<br/>7. draw the Overview sheet<br/>8. draw the Word List sheet<br/>...then save the .xlsx"]
+    end
+
+    subgraph AFTER["AFTER — teaching branch: one class per job"]
+        direction TB
+        BB["build.py<br/>(composition root —<br/>constructs everything below)"] --> P["pipeline.py<br/>SpanishWordWorkbookBuilder<br/><i>(Controller — runs the sequence)</i>"]
+        P -->|"1. load()"| R["repository.py<br/>WordListRepository"]
+        P -->|"2+3. apply()"| C["curation.py<br/>Deduplicator, TopicCapper<br/>→ CurationPipeline"]
+        P -->|"4. sort()"| S["sorting.py<br/>TopicSorter"]
+        P -->|"5+6. build(), fold()"| L["layout.py<br/>RowSequenceBuilder, ColumnFolder<br/>TopicHeaderRow, WordRow"]
+        P -->|"7+8. write()"| RE["rendering.py<br/>OverviewSheetWriter<br/>WordListSheetWriter"]
+        RE -->|"style lookups"| T["styling.py<br/>Theme"]
+    end
+
+    BEFORE -. "refactored into" .-> AFTER
+```
+
+The numbers on the "AFTER" arrows line up with the numbered jobs inside the
+"BEFORE" box — same work, now one class per job, each reachable only through
+the interface it implements (`WordListRepository`, `CurationStep`,
+`SortKeyStrategy`, `Row`, `SheetWriter`). The sections below walk through each
+box on the right in the order data flows through it.
+
 ## Walking through the pipeline
 
 ### 1. `models.py` — the nouns
