@@ -18,5 +18,14 @@ python3 -m pip install openpyxl
 python3 build.py
 ```
 
-`data.py` holds the word list (grouped by topic); `build.py` dedupes, caps each topic to its
-target size, alphabetizes, and writes the formatted workbook.
+`data.py` holds the raw word list (grouped by topic). `build.py` is a composition root that
+wires together the classes in `spanish_words/` — which dedupe, cap each topic to its target
+size, alphabetize, lay out 3 column pairs, and render the two sheets — and saves the result.
+
+## Branches
+
+- `master` — the spreadsheet, built from a straightforward script.
+- `claude/spanish-word-frequency-teaching` — the same output, with `build.py` rewritten as a
+  small, interface-driven package (`spanish_words/`) demonstrating SOLID and GRASP
+  object-oriented design principles. See `TEACHING_GUIDE.md` on that branch for a full
+  walkthrough of the architecture and the reasoning behind it.
